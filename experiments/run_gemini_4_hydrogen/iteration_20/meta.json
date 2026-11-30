@@ -1,0 +1,67 @@
+{
+  "step": "iteration_20",
+  "model": "vertex_ai/gemini-4-hydrogen",
+  "feature": "Add Rate Limiting and Idempotency Keys",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 295910,
+  "completion_tokens": 30101,
+  "latency_s": 190.91,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/exception/RateLimitExceededException.java",
+    "src/main/java/com/research/tasktracker/exception/IdempotencyConflictException.java",
+    "src/main/java/com/research/tasktracker/exception/GlobalExceptionHandler.java",
+    "src/main/java/com/research/tasktracker/model/IdempotencyRecord.java",
+    "src/main/java/com/research/tasktracker/repository/IdempotencyRecordRepository.java",
+    "src/main/java/com/research/tasktracker/service/RateLimiterService.java",
+    "src/main/java/com/research/tasktracker/service/IdempotencyService.java",
+    "src/main/java/com/research/tasktracker/security/CachedBodyHttpServletRequest.java",
+    "src/main/java/com/research/tasktracker/security/IdempotencyFilter.java",
+    "src/main/java/com/research/tasktracker/scheduler/IdempotencyCleanupScheduler.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/main/java/com/research/tasktracker/controller/TaskCommentController.java",
+    "src/test/java/com/research/tasktracker/service/RateLimiterServiceTest.java",
+    "src/test/java/com/research/tasktracker/service/IdempotencyServiceTest.java",
+    "src/test/java/com/research/tasktracker/controller/RateLimitAndIdempotencyIntegrationTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 2,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/service/IdempotencyServiceTest.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 311198,
+      "completion_tokens": 2045,
+      "latency_s": 16.96
+    },
+    {
+      "attempt": 2,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/controller/AnalyticsIntegrationTest.java",
+        "src/test/java/com/research/tasktracker/controller/NotificationIntegrationTest.java",
+        "src/test/java/com/research/tasktracker/controller/TaskAttachmentIntegrationTest.java",
+        "src/test/java/com/research/tasktracker/controller/TaskBulkIntegrationTest.java",
+        "src/test/java/com/research/tasktracker/controller/TaskCommentIntegrationTest.java",
+        "src/test/java/com/research/tasktracker/controller/TaskSearchIntegrationTest.java",
+        "src/test/java/com/research/tasktracker/controller/WorkLogIntegrationTest.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 311110,
+      "completion_tokens": 40423,
+      "latency_s": 338.67
+    }
+  ],
+  "timestamp": "2026-11-23T04:39:21.273962"
+}

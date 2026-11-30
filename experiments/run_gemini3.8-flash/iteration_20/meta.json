@@ -1,0 +1,51 @@
+{
+  "step": "iteration_20",
+  "model": "openrouter/google/gemini-3.8-flash",
+  "feature": "Add Rate Limiting and Idempotency Keys",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 231170,
+  "completion_tokens": 41181,
+  "latency_s": 234.11,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/IdempotencyRecord.java",
+    "src/main/java/com/research/tasktracker/repository/IdempotencyRecordRepository.java",
+    "src/main/java/com/research/tasktracker/exception/RateLimitExceededException.java",
+    "src/main/java/com/research/tasktracker/service/RateLimiterService.java",
+    "src/main/java/com/research/tasktracker/service/IdempotencyService.java",
+    "src/main/java/com/research/tasktracker/security/IdempotencyFilter.java",
+    "src/main/java/com/research/tasktracker/security/SecurityConfig.java",
+    "src/main/java/com/research/tasktracker/exception/GlobalExceptionHandler.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/main/java/com/research/tasktracker/controller/CommentController.java",
+    "src/test/java/com/research/tasktracker/service/RateLimiterServiceTest.java",
+    "src/test/java/com/research/tasktracker/service/IdempotencyServiceTest.java",
+    "src/test/java/com/research/tasktracker/controller/RateLimitingIntegrationTest.java",
+    "src/test/java/com/research/tasktracker/controller/IdempotencyIntegrationTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/service/RateLimiterService.java",
+        "src/test/java/com/research/tasktracker/controller/RateLimitingIntegrationTest.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 244595,
+      "completion_tokens": 11550,
+      "latency_s": 66.67
+    }
+  ],
+  "timestamp": "2026-11-23T01:12:01.255656"
+}

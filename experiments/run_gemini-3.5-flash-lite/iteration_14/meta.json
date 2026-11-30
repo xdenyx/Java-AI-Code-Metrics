@@ -1,0 +1,41 @@
+{
+  "step": "iteration_14",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Add Strict Workflow State Machine",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 71146,
+  "completion_tokens": 7186,
+  "latency_s": 15.24,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/TaskStatus.java",
+    "src/main/java/com/research/tasktracker/dto/TransitionTaskRequest.java",
+    "src/main/java/com/research/tasktracker/controller/TaskWorkflowController.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/test/java/com/research/tasktracker/controller/TaskWorkflowControllerTest.java",
+    "src/test/java/com/research/tasktracker/service/TaskWorkflowServiceTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/service/TaskService.java"
+      ],
+      "prompt_tokens": 76168,
+      "completion_tokens": 3997,
+      "latency_s": 27.17
+    }
+  ],
+  "timestamp": "2026-11-17T02:56:35.549857"
+}

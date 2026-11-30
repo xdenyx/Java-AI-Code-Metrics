@@ -1,0 +1,57 @@
+{
+  "step": "iteration_12",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Add Custom Labels and Tag Filtering",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 56737,
+  "completion_tokens": 16214,
+  "latency_s": 30.21,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/Label.java",
+    "src/main/java/com/research/tasktracker/dto/LabelDto.java",
+    "src/main/java/com/research/tasktracker/dto/LabelStatsDto.java",
+    "src/main/java/com/research/tasktracker/repository/LabelRepository.java",
+    "src/main/java/com/research/tasktracker/repository/TaskSpecification.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/dto/TaskDto.java",
+    "src/main/java/com/research/tasktracker/service/LabelService.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/controller/LabelController.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/test/java/com/research/tasktracker/controller/LabelControllerTest.java",
+    "src/test/java/com/research/tasktracker/service/LabelServiceTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 2,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/controller/TaskSearchControllerTest.java"
+      ],
+      "prompt_tokens": 65159,
+      "completion_tokens": 1018,
+      "latency_s": 4.11
+    },
+    {
+      "attempt": 2,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/service/LabelServiceTest.java"
+      ],
+      "prompt_tokens": 65412,
+      "completion_tokens": 1051,
+      "latency_s": 3.48
+    }
+  ],
+  "timestamp": "2026-11-17T02:47:10.145995"
+}

@@ -1,0 +1,51 @@
+{
+  "step": "iteration_17",
+  "model": "vertex_ai/gemini-4-hydrogen",
+  "feature": "Add Bulk Operations with Partial Failure Handling",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 252101,
+  "completion_tokens": 63930,
+  "latency_s": 396.89,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/BulkExecutionMode.java",
+    "src/main/java/com/research/tasktracker/model/BulkOperationType.java",
+    "src/main/java/com/research/tasktracker/model/BulkItemStatus.java",
+    "src/main/java/com/research/tasktracker/model/BulkLabelAction.java",
+    "src/main/java/com/research/tasktracker/dto/BulkTaskStatusUpdateRequest.java",
+    "src/main/java/com/research/tasktracker/dto/BulkTaskAssignRequest.java",
+    "src/main/java/com/research/tasktracker/dto/BulkTaskLabelRequest.java",
+    "src/main/java/com/research/tasktracker/dto/BulkTaskItemResult.java",
+    "src/main/java/com/research/tasktracker/dto/BulkOperationResponse.java",
+    "src/main/java/com/research/tasktracker/event/EmailNotificationListener.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/service/BulkTaskService.java",
+    "src/main/java/com/research/tasktracker/controller/TaskBulkController.java",
+    "src/test/java/com/research/tasktracker/service/BulkTaskServiceTest.java",
+    "src/test/java/com/research/tasktracker/controller/TaskBulkIntegrationTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/service/BulkTaskServiceTest.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 271673,
+      "completion_tokens": 4113,
+      "latency_s": 29.26
+    }
+  ],
+  "timestamp": "2026-11-23T02:20:01.105991"
+}

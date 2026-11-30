@@ -1,0 +1,58 @@
+{
+  "step": "iteration_18",
+  "model": "vertex_ai/gemini-4-hydrogen",
+  "feature": "Add Recurring Tasks Templates",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 271581,
+  "completion_tokens": 65536,
+  "latency_s": 416.34,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/RecurrenceFrequency.java",
+    "src/main/java/com/research/tasktracker/model/TaskChecklistItem.java",
+    "src/main/java/com/research/tasktracker/model/RecurringTaskTemplate.java",
+    "src/main/java/com/research/tasktracker/model/Project.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/repository/RecurringTaskTemplateRepository.java",
+    "src/main/java/com/research/tasktracker/dto/TaskChecklistItemDto.java",
+    "src/main/java/com/research/tasktracker/dto/UpdateChecklistItemRequest.java",
+    "src/main/java/com/research/tasktracker/dto/RecurringTaskTemplateRequest.java",
+    "src/main/java/com/research/tasktracker/dto/RecurringTaskTemplateResponse.java",
+    "src/main/java/com/research/tasktracker/dto/UpdateRecurringTemplateActiveRequest.java",
+    "src/main/java/com/research/tasktracker/dto/RecurringTemplateTriggerResponse.java",
+    "src/main/java/com/research/tasktracker/dto/RecurringDueTriggerResponse.java",
+    "src/main/java/com/research/tasktracker/dto/TaskRequest.java",
+    "src/main/java/com/research/tasktracker/dto/TaskResponse.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java",
+    "src/main/java/com/research/tasktracker/service/LabelService.java",
+    "src/main/java/com/research/tasktracker/service/RecurringTaskService.java",
+    "src/main/java/com/research/tasktracker/scheduler/RecurringTaskScheduler.java",
+    "src/main/java/com/research/tasktracker/controller/RecurringTaskTemplateController.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 1,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/controller/TaskController.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 288236,
+      "completion_tokens": 9896,
+      "latency_s": 65.31
+    }
+  ],
+  "timestamp": "2026-11-23T02:37:30.777038"
+}

@@ -1,0 +1,60 @@
+{
+  "step": "iteration_10",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Add Project Membership and Invitations",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 41347,
+  "completion_tokens": 13471,
+  "latency_s": 28.62,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/ProjectMember.java",
+    "src/main/java/com/research/tasktracker/model/ProjectRole.java",
+    "src/main/java/com/research/tasktracker/model/InvitationStatus.java",
+    "src/main/java/com/research/tasktracker/repository/ProjectMemberRepository.java",
+    "src/main/java/com/research/tasktracker/dto/InviteMemberRequest.java",
+    "src/main/java/com/research/tasktracker/dto/ProjectMemberDto.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/service/TaskCommentService.java",
+    "src/main/java/com/research/tasktracker/service/WorkLogService.java",
+    "src/main/java/com/research/tasktracker/controller/ProjectController.java",
+    "src/test/java/com/research/tasktracker/controller/ProjectMembershipControllerTest.java",
+    "src/test/java/com/research/tasktracker/service/ProjectMembershipServiceTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 2,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/service/TaskCommentService.java",
+        "src/main/java/com/research/tasktracker/service/TaskService.java",
+        "src/main/java/com/research/tasktracker/service/WorkLogService.java"
+      ],
+      "prompt_tokens": 49533,
+      "completion_tokens": 6088,
+      "latency_s": 15.28
+    },
+    {
+      "attempt": 2,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/service/TaskPriorityAndOverdueServiceTest.java",
+        "src/test/java/com/research/tasktracker/service/TaskSubtaskAndDependencyServiceTest.java"
+      ],
+      "prompt_tokens": 49907,
+      "completion_tokens": 2357,
+      "latency_s": 6.73
+    }
+  ],
+  "timestamp": "2026-11-17T02:36:46.609227"
+}

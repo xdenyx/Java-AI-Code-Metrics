@@ -1,0 +1,6 @@
+run,model,iterations,build_success_count,failed_iterations_count,first_failure_iteration,max_red_streak,final_total_loc,final_test_loc,final_classes_count,final_total_tests,final_test_pass_rate_pct,final_maintainability_index,final_degradation_index,max_degradation,mean_degradation,total_repair_attempts,total_prompt_tokens,total_completion_tokens,total_latency_s
+run_claude_sonnet_55,openrouter/anthropic/claude-sonnet-5.5,23,23,0,,0,10824,8069,194,472,100.0,65.41,9.1,9.4,6.5,3,3960149,595136,2914.91
+run_deepseek_v41_flash,openrouter/deepseek/deepseek-v4.1-flash-1017,23,22,1,21.0,1,10344,9411,161,609,100.0,64.73,9.5,10.6,8.0,5,3102164,775669,3031.25
+run_gemini-3.5-flash-lite,gemini/gemini-3.5-flash-lite,23,18,5,1.0,3,7509,3035,120,104,85.58,58.67,28.5,28.5,12.4,39,4243820,250345,792.55
+run_gemini3.8-flash,vertex_ai/gemini-3.8-flash,23,21,2,10.0,1,15132,7659,167,376,100.0,60.41,13.3,13.3,7.9,7,3697561,1068380,7133.61
+run_gemini_4_hydrogen,vertex_ai/gemini-4-hydrogen,23,22,1,10.0,1,20276,9288,215,218,100.0,60.47,16.3,16.6,11.0,14,6906420,1223318,8139.55

@@ -1,0 +1,176 @@
+package com.research.tasktracker.dto;
+
+import com.research.tasktracker.model.TaskPriority;
+import com.research.tasktracker.model.TaskStatus;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TaskResponse {
+
+    private Long id;
+    private Long projectId;
+    private String title;
+    private String description;
+    private TaskStatus status;
+    private TaskPriority priority;
+    private LocalDate dueDate;
+    private String assigneeEmail;
+    private boolean overdue;
+    private Double estimatedHours = 0.0;
+    private Double loggedHours = 0.0;
+    private Long parentTaskId;
+    private List<Long> subtaskIds = new ArrayList<Long>();
+    private List<Long> blockerTaskIds = new ArrayList<Long>();
+
+    public TaskResponse() {
+    }
+
+    public TaskResponse(Long id, Long projectId, String title, String description, TaskStatus status, LocalDate dueDate, String assigneeEmail) {
+        this.id = id;
+        this.projectId = projectId;
+        this.title = title;
+        this.description = description;
+        this.status = status;
+        this.priority = TaskPriority.MEDIUM;
+        this.dueDate = dueDate;
+        this.assigneeEmail = assigneeEmail;
+        this.overdue = false;
+    }
+
+    public TaskResponse(Long id, Long projectId, String title, String description, TaskStatus status, TaskPriority priority, LocalDate dueDate, String assigneeEmail, boolean overdue) {
+        this.id = id;
+        this.projectId = projectId;
+        this.title = title;
+        this.description = description;
+        this.status = status;
+        this.priority = priority != null ? priority : TaskPriority.MEDIUM;
+        this.dueDate = dueDate;
+        this.assigneeEmail = assigneeEmail;
+        this.overdue = overdue;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getProjectId() {
+        return projectId;
+    }
+
+    public void setProjectId(Long projectId) {
+        this.projectId = projectId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public TaskStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(TaskStatus status) {
+        this.status = status;
+    }
+
+    public TaskPriority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(TaskPriority priority) {
+        this.priority = priority;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public String getAssigneeEmail() {
+        return assigneeEmail;
+    }
+
+    public void setAssigneeEmail(String assigneeEmail) {
+        this.assigneeEmail = assigneeEmail;
+    }
+
+    public boolean isOverdue() {
+        return overdue;
+    }
+
+    public boolean getOverdue() {
+        return overdue;
+    }
+
+    public void setOverdue(boolean overdue) {
+        this.overdue = overdue;
+    }
+
+    public Double getEstimatedHours() {
+        return estimatedHours;
+    }
+
+    public void setEstimatedHours(Double estimatedHours) {
+        this.estimatedHours = estimatedHours != null ? estimatedHours : 0.0;
+    }
+
+    public Double getLoggedHours() {
+        return loggedHours;
+    }
+
+    public void setLoggedHours(Double loggedHours) {
+        this.loggedHours = loggedHours != null ? loggedHours : 0.0;
+    }
+
+    public Double getTotalLoggedHours() {
+        return loggedHours;
+    }
+
+    public void setTotalLoggedHours(Double totalLoggedHours) {
+        this.loggedHours = totalLoggedHours != null ? totalLoggedHours : 0.0;
+    }
+
+    public Long getParentTaskId() {
+        return parentTaskId;
+    }
+
+    public void setParentTaskId(Long parentTaskId) {
+        this.parentTaskId = parentTaskId;
+    }
+
+    public List<Long> getSubtaskIds() {
+        return subtaskIds;
+    }
+
+    public void setSubtaskIds(List<Long> subtaskIds) {
+        this.subtaskIds = subtaskIds != null ? subtaskIds : new ArrayList<Long>();
+    }
+
+    public List<Long> getBlockerTaskIds() {
+        return blockerTaskIds;
+    }
+
+    public void setBlockerTaskIds(List<Long> blockerTaskIds) {
+        this.blockerTaskIds = blockerTaskIds != null ? blockerTaskIds : new ArrayList<Long>();
+    }
+}

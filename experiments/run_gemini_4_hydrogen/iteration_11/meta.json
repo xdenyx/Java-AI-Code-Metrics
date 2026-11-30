@@ -1,0 +1,57 @@
+{
+  "step": "iteration_11",
+  "model": "vertex_ai/gemini-4-hydrogen",
+  "feature": "Add Sprint Management",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 139883,
+  "completion_tokens": 52570,
+  "latency_s": 341.0,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/SprintStatus.java",
+    "src/main/java/com/research/tasktracker/model/Sprint.java",
+    "src/main/java/com/research/tasktracker/model/Project.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/exception/InvalidSprintStateException.java",
+    "src/main/java/com/research/tasktracker/repository/SprintRepository.java",
+    "src/main/java/com/research/tasktracker/repository/TaskRepository.java",
+    "src/main/java/com/research/tasktracker/repository/TaskSpecification.java",
+    "src/main/java/com/research/tasktracker/dto/SprintRequest.java",
+    "src/main/java/com/research/tasktracker/dto/SprintResponse.java",
+    "src/main/java/com/research/tasktracker/dto/AssignSprintRequest.java",
+    "src/main/java/com/research/tasktracker/dto/TaskRequest.java",
+    "src/main/java/com/research/tasktracker/dto/TaskResponse.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java",
+    "src/main/java/com/research/tasktracker/service/SprintService.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/controller/SprintController.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/main/java/com/research/tasktracker/security/SecurityConfig.java",
+    "src/test/java/com/research/tasktracker/service/SprintServiceTest.java",
+    "src/test/java/com/research/tasktracker/controller/SprintIntegrationTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 1,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/controller/SprintIntegrationTest.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 160018,
+      "completion_tokens": 7906,
+      "latency_s": 51.85
+    }
+  ],
+  "timestamp": "2026-11-23T00:19:02.551949"
+}

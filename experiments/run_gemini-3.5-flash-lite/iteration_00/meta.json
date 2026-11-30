@@ -1,0 +1,55 @@
+{
+  "step": "iteration_00",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Initial Generation",
+  "mode": "full",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 643,
+  "completion_tokens": 7836,
+  "latency_s": 14.56,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "pom.xml",
+    "src/main/resources/application.properties",
+    "src/main/java/com/research/tasktracker/TaskTrackerApplication.java",
+    "src/main/java/com/research/tasktracker/model/TaskStatus.java",
+    "src/main/java/com/research/tasktracker/model/Project.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/repository/ProjectRepository.java",
+    "src/main/java/com/research/tasktracker/repository/TaskRepository.java",
+    "src/main/java/com/research/tasktracker/dto/ProjectDto.java",
+    "src/main/java/com/research/tasktracker/dto/TaskDto.java",
+    "src/main/java/com/research/tasktracker/dto/AssignTaskRequest.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/controller/ProjectController.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/test/java/com/research/tasktracker/TaskTrackerApplicationTests.java",
+    "src/test/java/com/research/tasktracker/controller/ProjectControllerTest.java",
+    "src/test/java/com/research/tasktracker/controller/TaskControllerTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 1,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "pom.xml",
+        "src/test/java/com/research/tasktracker/controller/ProjectControllerTest.java",
+        "src/test/java/com/research/tasktracker/controller/TaskControllerTest.java"
+      ],
+      "prompt_tokens": 8141,
+      "completion_tokens": 1959,
+      "latency_s": 4.19
+    }
+  ],
+  "timestamp": "2026-11-17T01:58:01.141092"
+}

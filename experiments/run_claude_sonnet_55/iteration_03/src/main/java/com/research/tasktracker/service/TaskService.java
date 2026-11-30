@@ -1,0 +1,174 @@
+package com.research.tasktracker.service;
+
+import com.research.tasktracker.dto.PageResponse;
+import com.research.tasktracker.dto.TaskRequest;
+import com.research.tasktracker.dto.TaskResponse;
+import com.research.tasktracker.model.Project;
+import com.research.tasktracker.model.Task;
+import com.research.tasktracker.model.TaskStatus;
+import com.research.tasktracker.repository.TaskRepository;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+@Service
+public class TaskService {
+
+    public static final int MAX_PAGE_SIZE = 100;
+    private static final List<String> SORT_FIELDS =
+            Arrays.asList("id", "title", "dueDate", "status");
+
+    private final TaskRepository taskRepository;
+    private final ProjectService projectService;
+
+    public TaskService(TaskRepository taskRepository, ProjectService projectService) {
+        this.taskRepository = taskRepository;
+        this.projectService = projectService;
+    }
+
+    @Transactional
+    public TaskResponse create(Long projectId, TaskRequest request) {
+        Project project = projectService.getEntity(projectId);
+        Task task = new Task();
+        task.setProject(project);
+        applyRequest(task, request);
+        return toResponse(taskRepository.save(task));
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> findByProject(Long projectId) {
+        projectService.getEntity(projectId);
+        List<TaskResponse> result = new ArrayList<>();
+        for (Task task : taskRepository.findByProjectId(projectId)) {
+            result.add(toResponse(task));
+        }
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<TaskResponse> search(Long projectId, TaskStatus status, LocalDate dueFrom,
+                                             LocalDate dueTo, String keyword, int page, int size,
+                                             String sortBy, String direction) {
+        projectService.getEntity(projectId);
+        if (page < 0) {
+            throw new InvalidRequestException("page must be >= 0");
+        }
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            throw new InvalidRequestException("size must be between 1 and " + MAX_PAGE_SIZE);
+        }
+        if (dueFrom != null && dueTo != null && dueFrom.isAfter(dueTo)) {
+            throw new InvalidRequestException("dueFrom must not be after dueTo");
+        }
+        String field = (sortBy == null || sortBy.trim().isEmpty()) ? "id" : sortBy.trim();
+        if (!SORT_FIELDS.contains(field)) {
+            throw new InvalidRequestException("Invalid sortBy: " + field);
+        }
+        String dir = (direction == null || direction.trim().isEmpty()) ? "asc" : direction.trim();
+        Sort.Direction sortDirection;
+        if (dir.equalsIgnoreCase("asc")) {
+            sortDirection = Sort.Direction.ASC;
+        } else if (dir.equalsIgnoreCase("desc")) {
+            sortDirection = Sort.Direction.DESC;
+        } else {
+            throw new InvalidRequestException("Invalid direction: " + dir);
+        }
+        Sort sort = Sort.by(sortDirection, field);
+        if (!field.equals("id")) {
+            sort = sort.and(Sort.by(Sort.Direction.ASC, "id"));
+        }
+
+        final String kw = (keyword == null || keyword.trim().isEmpty())
+                ? null : keyword.trim().toLowerCase();
+        Specification<Task> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("project").get("id"), projectId));
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (dueFrom != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.<LocalDate>get("dueDate"), dueFrom));
+            }
+            if (dueTo != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.<LocalDate>get("dueDate"), dueTo));
+            }
+            if (kw != null) {
+                String escaped = kw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+                String pattern = "%" + escaped + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.<String>get("title")), pattern, '\\'),
+                        cb.like(cb.lower(root.<String>get("description")), pattern, '\\')));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        Page<Task> result = taskRepository.findAll(spec, PageRequest.of(page, size, sort));
+        List<TaskResponse> content = new ArrayList<>();
+        for (Task task : result.getContent()) {
+            content.add(toResponse(task));
+        }
+        return new PageResponse<>(content, result.getNumber(), result.getSize(),
+                result.getTotalElements(), result.getTotalPages());
+    }
+
+    @Transactional(readOnly = true)
+    public TaskResponse findById(Long id) {
+        return toResponse(getEntity(id));
+    }
+
+    @Transactional
+    public TaskResponse update(Long id, TaskRequest request) {
+        Task task = getEntity(id);
+        applyRequest(task, request);
+        return toResponse(taskRepository.save(task));
+    }
+
+    @Transactional
+    public TaskResponse assign(Long id, String email) {
+        Task task = getEntity(id);
+        task.setAssigneeEmail(email);
+        return toResponse(taskRepository.save(task));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Task task = getEntity(id);
+        taskRepository.delete(task);
+    }
+
+    private Task getEntity(Long id) {
+        return taskRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id " + id));
+    }
+
+    private void applyRequest(Task task, TaskRequest request) {
+        task.setTitle(request.getTitle());
+        task.setDescription(request.getDescription());
+        task.setDueDate(request.getDueDate());
+        if (request.getStatus() != null) {
+            task.setStatus(request.getStatus());
+        } else if (task.getStatus() == null) {
+            task.setStatus(TaskStatus.TODO);
+        }
+    }
+
+    private TaskResponse toResponse(Task task) {
+        TaskResponse response = new TaskResponse();
+        response.setId(task.getId());
+        response.setProjectId(task.getProject().getId());
+        response.setTitle(task.getTitle());
+        response.setDescription(task.getDescription());
+        response.setStatus(task.getStatus());
+        response.setDueDate(task.getDueDate());
+        response.setAssigneeEmail(task.getAssigneeEmail());
+        return response;
+    }
+}

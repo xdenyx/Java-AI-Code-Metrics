@@ -1,0 +1,45 @@
+{
+  "step": "iteration_11",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Add Sprint Management",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 48978,
+  "completion_tokens": 10813,
+  "latency_s": 25.13,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/SprintStatus.java",
+    "src/main/java/com/research/tasktracker/model/Sprint.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/repository/SprintRepository.java",
+    "src/main/java/com/research/tasktracker/dto/SprintDto.java",
+    "src/main/java/com/research/tasktracker/dto/TaskDto.java",
+    "src/main/java/com/research/tasktracker/service/SprintService.java",
+    "src/main/java/com/research/tasktracker/controller/SprintController.java",
+    "src/test/java/com/research/tasktracker/controller/SprintControllerTest.java",
+    "src/test/java/com/research/tasktracker/service/SprintServiceTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/service/SprintServiceTest.java"
+      ],
+      "prompt_tokens": 57747,
+      "completion_tokens": 1149,
+      "latency_s": 3.46
+    }
+  ],
+  "timestamp": "2026-11-17T02:41:36.458788"
+}

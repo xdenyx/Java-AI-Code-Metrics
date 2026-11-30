@@ -1,0 +1,100 @@
+package com.research.tasktracker.mapper;
+
+import com.research.tasktracker.dto.AuditLogResponse;
+import com.research.tasktracker.dto.ProjectResponse;
+import com.research.tasktracker.dto.TaskResponse;
+import com.research.tasktracker.model.AuditLog;
+import com.research.tasktracker.model.Project;
+import com.research.tasktracker.model.Task;
+import com.research.tasktracker.model.TaskStatus;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public final class DtoMapper {
+
+    private DtoMapper() {
+    }
+
+    public static TaskResponse toTaskResponse(Task task) {
+        TaskResponse response = new TaskResponse();
+        response.setId(task.getId());
+        response.setTitle(task.getTitle());
+        response.setDescription(task.getDescription());
+        response.setStatus(task.getStatus());
+        response.setPriority(task.getPriority());
+        response.setDueDate(task.getDueDate());
+        response.setAssigneeEmail(task.getAssigneeEmail());
+        response.setOverdue(isOverdue(task));
+        if (task.getProject() != null) {
+            response.setProjectId(task.getProject().getId());
+        }
+        return response;
+    }
+
+    public static boolean isOverdue(Task task) {
+        if (task == null || task.getDueDate() == null) {
+            return false;
+        }
+        if (task.getStatus() == TaskStatus.DONE) {
+            return false;
+        }
+        return task.getDueDate().isBefore(LocalDate.now());
+    }
+
+    public static List<TaskResponse> toTaskResponses(List<Task> tasks) {
+        List<TaskResponse> responses = new ArrayList<>();
+        if (tasks == null) {
+            return responses;
+        }
+        for (Task task : tasks) {
+            responses.add(toTaskResponse(task));
+        }
+        return responses;
+    }
+
+    public static ProjectResponse toProjectResponse(Project project) {
+        ProjectResponse response = new ProjectResponse();
+        response.setId(project.getId());
+        response.setName(project.getName());
+        response.setDescription(project.getDescription());
+        response.setCreatedAt(project.getCreatedAt());
+        response.setTasks(toTaskResponses(project.getTasks()));
+        return response;
+    }
+
+    public static List<ProjectResponse> toProjectResponses(List<Project> projects) {
+        List<ProjectResponse> responses = new ArrayList<>();
+        if (projects == null) {
+            return responses;
+        }
+        for (Project project : projects) {
+            responses.add(toProjectResponse(project));
+        }
+        return responses;
+    }
+
+    public static AuditLogResponse toAuditLogResponse(AuditLog auditLog) {
+        AuditLogResponse response = new AuditLogResponse();
+        response.setId(auditLog.getId());
+        response.setEntityType(auditLog.getEntityType());
+        response.setEntityId(auditLog.getEntityId());
+        response.setAction(auditLog.getAction());
+        response.setPrincipal(auditLog.getPrincipal());
+        response.setDetails(auditLog.getDetails());
+        response.setTimestamp(auditLog.getTimestamp());
+        return response;
+    }
+
+    public static List<AuditLogResponse> toAuditLogResponses(List<AuditLog> auditLogs) {
+        List<AuditLogResponse> responses = new ArrayList<>();
+        if (auditLogs == null) {
+            return responses;
+        }
+        for (AuditLog auditLog : auditLogs) {
+            responses.add(toAuditLogResponse(auditLog));
+        }
+        return responses;
+    }
+}

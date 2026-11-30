@@ -1,0 +1,81 @@
+{
+  "step": "iteration_20",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Add Rate Limiting and Idempotency Keys",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 104918,
+  "completion_tokens": 6735,
+  "latency_s": 13.19,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/IdempotentRequest.java",
+    "src/main/java/com/research/tasktracker/repository/IdempotentRequestRepository.java",
+    "src/main/java/com/research/tasktracker/service/RateLimitService.java",
+    "src/main/java/com/research/tasktracker/service/IdempotencyService.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/main/java/com/research/tasktracker/controller/TaskCommentController.java",
+    "src/test/java/com/research/tasktracker/controller/RateLimitAndIdempotencyControllerTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 5,
+  "repair_exhausted": true,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/dto/TaskDto.java",
+        "src/main/java/com/research/tasktracker/controller/WorkLogController.java",
+        "src/main/java/com/research/tasktracker/service/SlaService.java",
+        "src/test/java/com/research/tasktracker/controller/WorkLogControllerTest.java"
+      ],
+      "prompt_tokens": 109837,
+      "completion_tokens": 5703,
+      "latency_s": 12.82
+    },
+    {
+      "attempt": 2,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/config/SecurityConfig.java"
+      ],
+      "prompt_tokens": 109781,
+      "completion_tokens": 699,
+      "latency_s": 5.82
+    },
+    {
+      "attempt": 3,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/security/JwtTokenProvider.java"
+      ],
+      "prompt_tokens": 109769,
+      "completion_tokens": 451,
+      "latency_s": 3.07
+    },
+    {
+      "attempt": 4,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/security/JwtTokenProvider.java"
+      ],
+      "prompt_tokens": 109772,
+      "completion_tokens": 487,
+      "latency_s": 3.39
+    },
+    {
+      "attempt": 5,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/security/JwtTokenProvider.java"
+      ],
+      "prompt_tokens": 109807,
+      "completion_tokens": 505,
+      "latency_s": 7.32
+    }
+  ],
+  "timestamp": "2026-11-17T03:29:14.171394"
+}

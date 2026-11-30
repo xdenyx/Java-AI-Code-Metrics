@@ -1,0 +1,82 @@
+{
+  "step": "iteration_21",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Add Webhook Subscriptions and Retry Queue",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 109010,
+  "completion_tokens": 9056,
+  "latency_s": 22.42,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/WebhookSubscription.java",
+    "src/main/java/com/research/tasktracker/model/WebhookDeliveryLog.java",
+    "src/main/java/com/research/tasktracker/repository/WebhookSubscriptionRepository.java",
+    "src/main/java/com/research/tasktracker/repository/WebhookDeliveryLogRepository.java",
+    "src/main/java/com/research/tasktracker/dto/WebhookSubscriptionDto.java",
+    "src/main/java/com/research/tasktracker/dto/WebhookDeliveryLogDto.java",
+    "src/main/java/com/research/tasktracker/service/WebhookService.java",
+    "src/main/java/com/research/tasktracker/controller/WebhookController.java",
+    "src/test/java/com/research/tasktracker/controller/WebhookControllerTest.java",
+    "src/test/java/com/research/tasktracker/service/WebhookServiceTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 5,
+  "repair_exhausted": true,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/service/WebhookServiceTest.java"
+      ],
+      "prompt_tokens": 117988,
+      "completion_tokens": 965,
+      "latency_s": 3.96
+    },
+    {
+      "attempt": 2,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/repository/TaskSpecification.java"
+      ],
+      "prompt_tokens": 118717,
+      "completion_tokens": 813,
+      "latency_s": 8.39
+    },
+    {
+      "attempt": 3,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/config/SecurityConfig.java"
+      ],
+      "prompt_tokens": 118741,
+      "completion_tokens": 681,
+      "latency_s": 6.02
+    },
+    {
+      "attempt": 4,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/config/SecurityConfig.java",
+        "src/main/java/com/research/tasktracker/service/SprintService.java"
+      ],
+      "prompt_tokens": 118743,
+      "completion_tokens": 2986,
+      "latency_s": 8.58
+    },
+    {
+      "attempt": 5,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/config/SecurityConfig.java"
+      ],
+      "prompt_tokens": 118784,
+      "completion_tokens": 701,
+      "latency_s": 4.81
+    }
+  ],
+  "timestamp": "2026-11-17T03:40:47.323353"
+}

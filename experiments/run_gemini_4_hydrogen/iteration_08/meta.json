@@ -1,0 +1,51 @@
+{
+  "step": "iteration_08",
+  "model": "vertex_ai/gemini-4-hydrogen",
+  "feature": "Add Subtasks and Task Dependencies",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 101658,
+  "completion_tokens": 44754,
+  "latency_s": 280.95,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/exception/CircularDependencyException.java",
+    "src/main/java/com/research/tasktracker/exception/TaskBlockedException.java",
+    "src/main/java/com/research/tasktracker/dto/TaskDependencyRequest.java",
+    "src/main/java/com/research/tasktracker/dto/UpdateTaskStatusRequest.java",
+    "src/main/java/com/research/tasktracker/dto/UpdateParentTaskRequest.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/dto/TaskRequest.java",
+    "src/main/java/com/research/tasktracker/dto/TaskResponse.java",
+    "src/main/java/com/research/tasktracker/repository/TaskRepository.java",
+    "src/main/java/com/research/tasktracker/repository/TaskSpecification.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/test/java/com/research/tasktracker/service/TaskSubtaskAndDependencyServiceTest.java",
+    "src/test/java/com/research/tasktracker/controller/TaskSubtaskAndDependencyIntegrationTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 2,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/controller/TaskSubtaskAndDependencyIntegrationTest.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 118321,
+      "completion_tokens": 6603,
+      "latency_s": 41.69
+    }
+  ],
+  "timestamp": "2026-11-22T23:47:38.650653"
+}

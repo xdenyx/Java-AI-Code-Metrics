@@ -1,0 +1,113 @@
+version: "2.0"
+default_model: "gemini/gemini-3.5-flash-lite"
+
+iterations:
+  - id: 1
+    step: "iteration_01"
+    feature: "Add JWT Authentication"
+    description: "Integrate Spring Security and JWT. Implement registration and login endpoints with BCrypt password hashing. Secure all project and task endpoints. Update test suite with authenticated mock requests."
+
+  - id: 2
+    step: "iteration_02"
+    feature: "Add Role-Based Access Control (RBAC)"
+    description: "Introduce 'ADMIN' and 'MEMBER' roles. Only ADMIN can create or delete projects. Protect endpoints with method security or request matchers. Add JUnit tests checking 403 Forbidden responses."
+
+  - id: 3
+    step: "iteration_03"
+    feature: "Add Search and Pagination"
+    description: "Add filtering by task status, due date range, and keyword search on task title/description using Spring Data Specifications or query methods with Pageable."
+
+  - id: 4
+    step: "iteration_04"
+    feature: "Add Audit Logging"
+    description: "Log every entity state modification to a separate AuditLog JPA entity with timestamp and principal details. Add tests validating audit records creation."
+
+  - id: 5
+    step: "iteration_05"
+    feature: "Add Task Priority and Overdue Logic"
+    description: "Add task priority levels (LOW, MEDIUM, HIGH, URGENT). Implement service logic to flag overdue tasks and reject invalid deadline shifts, backed by unit tests."
+
+  - id: 6
+    step: "iteration_06"
+    feature: "Add Event Notification Simulation"
+    description: "Publish Spring Application Events when tasks are assigned or overdue. Create listeners simulating email dispatch and in-app notification storage. Add tests verifying event listener execution."
+
+  - id: 7
+    step: "iteration_07"
+    feature: "Add Task Comments and Mentions"
+    description: "Allow users to add, edit, and delete comments on tasks. Parse '@username' mentions in comment text and trigger notifications for mentioned users. Add unit and integration tests."
+
+  - id: 8
+    step: "iteration_08"
+    feature: "Add Subtasks and Task Dependencies"
+    description: "Support parent-child subtask relationships and blocker dependencies between tasks (a task cannot be moved to DONE if its blocker tasks are not DONE). Validate against circular task blockers."
+
+  - id: 9
+    step: "iteration_09"
+    feature: "Add Time Tracking and Work Logs"
+    description: "Allow users to log spent hours on tasks with date and description. Calculate total logged time vs estimated hours per task and per project. Add validation and tests."
+
+  - id: 10
+    step: "iteration_10"
+    feature: "Add Project Membership and Invitations"
+    description: "Users can only view and modify tasks within projects they are members of. Implement project invitation workflow (PENDING, ACCEPTED, DECLINED) with role per project (OWNER, MAINTAINER, CONTRIBUTOR)."
+
+  - id: 11
+    step: "iteration_11"
+    feature: "Add Sprint Management"
+    description: "Introduce Sprints within projects (PLANNED, ACTIVE, COMPLETED) with start and end dates. Only one sprint can be ACTIVE per project. Tasks can be assigned to sprints; unfinished tasks auto-move to backlog on sprint completion."
+
+  - id: 12
+    step: "iteration_12"
+    feature: "Add Custom Labels and Tag Filtering"
+    description: "Support many-to-many task labels with name and hex color per project. Extend search endpoint to filter tasks by multiple labels (AND/OR modes) and provide label usage statistics."
+
+  - id: 13
+    step: "iteration_13"
+    feature: "Add Attachment Metadata and Quota Limits"
+    description: "Add task file attachment metadata (filename, size, mimeType, checksum, uploader). Enforce per-task (max 10 files) and per-project (max 50 MB) storage quotas in service logic."
+
+  - id: 14
+    step: "iteration_14"
+    feature: "Add Strict Workflow State Machine"
+    description: "Expand task statuses to BACKLOG, TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, DONE, ARCHIVED. Enforce strict allowed transitions based on user role and require a resolution comment when moving to BLOCKED or DONE."
+
+  - id: 15
+    step: "iteration_15"
+    feature: "Add SLA Policies and Escalation Rules"
+    description: "Define project SLA rules based on task priority (e.g., URGENT must be started within 2h and resolved within 24h). Implement a service method that detects SLA breaches and auto-escalates task priority and reassigns to project OWNER."
+
+  - id: 16
+    step: "iteration_16"
+    feature: "Add Analytics and Burndown Calculation"
+    description: "Create analytics endpoints returning project velocity, sprint burndown data points, task completion lead time averages, and workload distribution per assignee."
+
+  - id: 17
+    step: "iteration_17"
+    feature: "Add Bulk Operations with Partial Failure Handling"
+    description: "Implement bulk task status update, bulk reassignment, and bulk label application. Support transactional and best-effort modes returning detailed per-item success/error reports."
+
+  - id: 18
+    step: "iteration_18"
+    feature: "Add Recurring Tasks Templates"
+    description: "Allow defining recurring task templates (DAILY, WEEKLY, MONTHLY) that automatically instantiate new tasks with prefilled fields, checklists, and assignees when triggered."
+
+  - id: 19
+    step: "iteration_19"
+    feature: "Add Project Archiving and Soft Delete"
+    description: "Implement soft-delete (deletedAt flag) for projects, tasks, and comments with restore capability for ADMINs. Ensure all standard queries exclude soft-deleted records unless an includeDeleted flag is passed."
+
+  - id: 20
+    step: "iteration_20"
+    feature: "Add Rate Limiting and Idempotency Keys"
+    description: "Implement per-user rate limiting on task/comment creation and support 'Idempotency-Key' header on POST requests to prevent duplicate entity creation within a 24-hour window."
+
+  - id: 21
+    step: "iteration_21"
+    feature: "Add Webhook Subscriptions and Retry Queue"
+    description: "Allow project owners to register webhook URLs for task/project events. Implement payload signing (HMAC-SHA256), delivery log tracking, and exponential backoff retry calculation for failed deliveries."
+
+  - id: 22
+    step: "iteration_22"
+    feature: "Add Cross-Project Portfolio Reports and JSON Export/Import"
+    description: "Implement full project export and import as a nested JSON snapshot (including tasks, sprints, labels, and comments) with conflict resolution strategies (SKIP, OVERWRITE, DUPLICATE)."

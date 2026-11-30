@@ -1,0 +1,51 @@
+{
+  "step": "iteration_20",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+  "feature": "Add Rate Limiting and Idempotency Keys",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 202309,
+  "completion_tokens": 32158,
+  "latency_s": 125.27,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/IdempotencyKey.java",
+    "src/main/java/com/research/tasktracker/repository/IdempotencyKeyRepository.java",
+    "src/main/java/com/research/tasktracker/service/IdempotencyService.java",
+    "src/main/java/com/research/tasktracker/service/RateLimiterService.java",
+    "src/main/java/com/research/tasktracker/exception/RateLimitExceededException.java",
+    "src/main/java/com/research/tasktracker/security/IdempotencyFilter.java",
+    "src/main/java/com/research/tasktracker/security/SecurityConfig.java",
+    "src/main/java/com/research/tasktracker/exception/GlobalExceptionHandler.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/service/CommentService.java",
+    "src/test/java/com/research/tasktracker/service/RateLimiterServiceTest.java",
+    "src/test/java/com/research/tasktracker/service/IdempotencyServiceTest.java",
+    "src/test/java/com/research/tasktracker/controller/IdempotencyIntegrationTest.java",
+    "src/test/java/com/research/tasktracker/repository/CommentCounter.java",
+    "src/test/java/com/research/tasktracker/controller/RateLimitIntegrationTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/security/IdempotencyFilter.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 212195,
+      "completion_tokens": 25200,
+      "latency_s": 81.52
+    }
+  ],
+  "timestamp": "2026-11-22T21:17:36.136163"
+}

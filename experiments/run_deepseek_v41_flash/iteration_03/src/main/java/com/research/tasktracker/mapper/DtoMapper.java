@@ -1,0 +1,61 @@
+package com.research.tasktracker.mapper;
+
+import com.research.tasktracker.dto.ProjectResponse;
+import com.research.tasktracker.dto.TaskResponse;
+import com.research.tasktracker.model.Project;
+import com.research.tasktracker.model.Task;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class DtoMapper {
+
+    private DtoMapper() {
+    }
+
+    public static TaskResponse toTaskResponse(Task task) {
+        TaskResponse response = new TaskResponse();
+        response.setId(task.getId());
+        response.setTitle(task.getTitle());
+        response.setDescription(task.getDescription());
+        response.setStatus(task.getStatus());
+        response.setDueDate(task.getDueDate());
+        response.setAssigneeEmail(task.getAssigneeEmail());
+        if (task.getProject() != null) {
+            response.setProjectId(task.getProject().getId());
+        }
+        return response;
+    }
+
+    public static List<TaskResponse> toTaskResponses(List<Task> tasks) {
+        List<TaskResponse> responses = new ArrayList<>();
+        if (tasks == null) {
+            return responses;
+        }
+        for (Task task : tasks) {
+            responses.add(toTaskResponse(task));
+        }
+        return responses;
+    }
+
+    public static ProjectResponse toProjectResponse(Project project) {
+        ProjectResponse response = new ProjectResponse();
+        response.setId(project.getId());
+        response.setName(project.getName());
+        response.setDescription(project.getDescription());
+        response.setCreatedAt(project.getCreatedAt());
+        response.setTasks(toTaskResponses(project.getTasks()));
+        return response;
+    }
+
+    public static List<ProjectResponse> toProjectResponses(List<Project> projects) {
+        List<ProjectResponse> responses = new ArrayList<>();
+        if (projects == null) {
+            return responses;
+        }
+        for (Project project : projects) {
+            responses.add(toProjectResponse(project));
+        }
+        return responses;
+    }
+}

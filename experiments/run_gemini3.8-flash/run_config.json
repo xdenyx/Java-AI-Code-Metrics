@@ -1,0 +1,5 @@
+{
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "max_repairs": 5
+}

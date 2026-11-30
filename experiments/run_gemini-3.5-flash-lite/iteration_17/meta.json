@@ -1,0 +1,44 @@
+{
+  "step": "iteration_17",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "feature": "Add Bulk Operations with Partial Failure Handling",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 87301,
+  "completion_tokens": 6078,
+  "latency_s": 15.34,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/dto/BulkStatusUpdateRequest.java",
+    "src/main/java/com/research/tasktracker/dto/BulkAssignRequest.java",
+    "src/main/java/com/research/tasktracker/dto/BulkLabelRequest.java",
+    "src/main/java/com/research/tasktracker/dto/BulkItemResultDto.java",
+    "src/main/java/com/research/tasktracker/dto/BulkOperationResponseDto.java",
+    "src/main/java/com/research/tasktracker/controller/BulkTaskController.java",
+    "src/main/java/com/research/tasktracker/service/TaskBulkService.java",
+    "src/test/java/com/research/tasktracker/controller/BulkTaskControllerTest.java",
+    "src/test/java/com/research/tasktracker/service/TaskBulkServiceTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/controller/BulkTaskController.java"
+      ],
+      "prompt_tokens": 93320,
+      "completion_tokens": 964,
+      "latency_s": 12.46
+    }
+  ],
+  "timestamp": "2026-11-17T03:11:26.196986"
+}

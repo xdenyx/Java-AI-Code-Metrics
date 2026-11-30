@@ -1,0 +1,949 @@
+package com.research.tasktracker.service;
+
+import com.research.tasktracker.dto.PagedResponse;
+import com.research.tasktracker.dto.TaskRequest;
+import com.research.tasktracker.dto.TaskResponse;
+import com.research.tasktracker.event.TaskAssignedEvent;
+import com.research.tasktracker.event.TaskOverdueEvent;
+import com.research.tasktracker.exception.CircularDependencyException;
+import com.research.tasktracker.exception.DuplicateResourceException;
+import com.research.tasktracker.exception.InvalidDeadlineShiftException;
+import com.research.tasktracker.exception.ResourceNotFoundException;
+import com.research.tasktracker.exception.TaskBlockedException;
+import com.research.tasktracker.model.AuditAction;
+import com.research.tasktracker.model.Project;
+import com.research.tasktracker.model.Task;
+import com.research.tasktracker.model.TaskPriority;
+import com.research.tasktracker.model.TaskStatus;
+import com.research.tasktracker.model.WorkLog;
+import com.research.tasktracker.repository.TaskRepository;
+import com.research.tasktracker.repository.TaskSpecification;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Queue;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class TaskService {
+
+    private static final int MAX_PAGE_SIZE = 100;
+    private static final Set<String> ALLOWED_SORT_FIELDS = new HashSet<>(Arrays.asList(
+            "id", "title", "description", "status", "priority", "dueDate", "assigneeEmail", "estimatedHours"
+    ));
+
+    private final TaskRepository taskRepository;
+    private final ProjectService projectService;
+    private final AuditLogService auditLogService;
+    private final ApplicationEventPublisher eventPublisher;
+
+    public TaskService(TaskRepository taskRepository, ProjectService projectService, AuditLogService auditLogService) {
+        this(taskRepository, projectService, auditLogService, null);
+    }
+
+    @Autowired
+    public TaskService(
+            TaskRepository taskRepository,
+            ProjectService projectService,
+            AuditLogService auditLogService,
+            ApplicationEventPublisher eventPublisher) {
+        this.taskRepository = taskRepository;
+        this.projectService = projectService;
+        this.auditLogService = auditLogService;
+        this.eventPublisher = eventPublisher;
+    }
+
+    public TaskResponse createTask(Long projectId, TaskRequest request) {
+        Project project = projectService.findProjectEntityById(projectId);
+        Task parentTask = null;
+        if (request.getParentTaskId() != null) {
+            parentTask = findTaskEntityById(request.getParentTaskId());
+            validateSameProject(project.getId(), parentTask);
+        }
+        return createTaskWithParent(project, parentTask, request);
+    }
+
+    public TaskResponse createSubtask(Long parentTaskId, TaskRequest request) {
+        Task parentTask = findTaskEntityById(parentTaskId);
+        if (request.getParentTaskId() != null && !Objects.equals(request.getParentTaskId(), parentTaskId)) {
+            throw new IllegalArgumentException("parentTaskId in request body does not match path variable");
+        }
+        return createTaskWithParent(parentTask.getProject(), parentTask, request);
+    }
+
+    private TaskResponse createTaskWithParent(Project project, Task parentTask, TaskRequest request) {
+        TaskStatus status = request.getStatus() != null ? request.getStatus() : TaskStatus.TODO;
+        TaskPriority priority = request.getPriority() != null ? request.getPriority() : TaskPriority.MEDIUM;
+        validateEstimatedHours(request.getEstimatedHours());
+
+        Set<Task> resolvedBlockers = new LinkedHashSet<>();
+        if (request.getBlockerTaskIds() != null && !request.getBlockerTaskIds().isEmpty()) {
+            resolvedBlockers = resolveBlockerTasks(null, request.getBlockerTaskIds());
+        }
+        if (status == TaskStatus.DONE) {
+            validateNoIncompleteBlockers(resolvedBlockers);
+        }
+
+        Task task = new Task(
+                project,
+                request.getTitle(),
+                request.getDescription(),
+                status,
+                priority,
+                request.getDueDate(),
+                request.getAssigneeEmail()
+        );
+        task.setEstimatedHours(request.getEstimatedHours());
+        if (parentTask != null) {
+            task.setParentTask(parentTask);
+            parentTask.getSubtasks().add(task);
+        }
+        if (!resolvedBlockers.isEmpty()) {
+            task.setBlockedBy(resolvedBlockers);
+            for (Task blocker : resolvedBlockers) {
+                blocker.getBlocking().add(task);
+            }
+        }
+
+        Task saved = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    saved.getId(),
+                    AuditAction.CREATE,
+                    "Created task title='" + saved.getTitle() + "', status=" + saved.getStatus()
+                            + ", priority=" + saved.getPriority() + ", projectId=" + project.getId()
+                            + (parentTask != null ? ", parentTaskId=" + parentTask.getId() : "")
+            );
+        }
+        LocalDate today = LocalDate.now();
+        if (eventPublisher != null) {
+            if (hasText(saved.getAssigneeEmail())) {
+                publishTaskAssignedEvent(saved);
+            }
+            if (isTaskOverdue(saved, today)) {
+                publishTaskOverdueEvent(saved);
+            }
+        }
+        return mapToResponse(saved, today);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getTasksByProjectId(Long projectId) {
+        projectService.findProjectEntityById(projectId);
+        List<Task> tasks = taskRepository.findByProjectId(projectId);
+        List<TaskResponse> responses = new ArrayList<>();
+        for (Task task : tasks) {
+            responses.add(mapToResponse(task));
+        }
+        return responses;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getSubtasks(Long taskId) {
+        Task parentTask = findTaskEntityById(taskId);
+        List<Task> subtasks = taskRepository.findByParentTaskIdOrderByIdAsc(taskId);
+        if (subtasks.isEmpty() && parentTask.getSubtasks() != null && !parentTask.getSubtasks().isEmpty()) {
+            subtasks = new ArrayList<>(parentTask.getSubtasks());
+            subtasks.sort(Comparator.comparing(Task::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+        }
+        List<TaskResponse> responses = new ArrayList<>();
+        for (Task subtask : subtasks) {
+            responses.add(mapToResponse(subtask));
+        }
+        return responses;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getBlockers(Long taskId) {
+        Task task = findTaskEntityById(taskId);
+        List<Task> blockers = new ArrayList<>(task.getBlockedBy());
+        blockers.sort(Comparator.comparing(Task::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+        List<TaskResponse> responses = new ArrayList<>();
+        for (Task blocker : blockers) {
+            responses.add(mapToResponse(blocker));
+        }
+        return responses;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getOverdueTasks(Long projectId) {
+        return getOverdueTasks(projectId, LocalDate.now());
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getOverdueTasks(Long projectId, LocalDate referenceDate) {
+        if (projectId != null) {
+            projectService.findProjectEntityById(projectId);
+        }
+        LocalDate effectiveDate = referenceDate != null ? referenceDate : LocalDate.now();
+        Specification<Task> spec = Specification.where(TaskSpecification.hasProjectId(projectId))
+                .and(TaskSpecification.isOverdue(true, effectiveDate));
+        Sort sort = Sort.by("dueDate").ascending().and(Sort.by("id").ascending());
+        List<Task> overdueTasks = taskRepository.findAll(spec, sort);
+        List<TaskResponse> responses = new ArrayList<>();
+        for (Task task : overdueTasks) {
+            responses.add(mapToResponse(task, effectiveDate));
+        }
+        return responses;
+    }
+
+    public int checkAndNotifyOverdueTasks() {
+        return checkAndNotifyOverdueTasks(LocalDate.now());
+    }
+
+    public int checkAndNotifyOverdueTasks(LocalDate referenceDate) {
+        LocalDate effectiveDate = referenceDate != null ? referenceDate : LocalDate.now();
+        Specification<Task> spec = Specification.where(TaskSpecification.isOverdue(true, effectiveDate));
+        Sort sort = Sort.by("dueDate").ascending().and(Sort.by("id").ascending());
+        List<Task> overdueTasks = taskRepository.findAll(spec, sort);
+        if (eventPublisher != null) {
+            for (Task task : overdueTasks) {
+                publishTaskOverdueEvent(task);
+            }
+        }
+        return overdueTasks.size();
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<TaskResponse> searchTasks(
+            Long projectId,
+            TaskStatus status,
+            LocalDate dueDateFrom,
+            LocalDate dueDateTo,
+            String keyword,
+            String assigneeEmail,
+            Pageable pageable) {
+        return searchTasks(projectId, status, null, null, null, dueDateFrom, dueDateTo, keyword, assigneeEmail, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<TaskResponse> searchTasks(
+            Long projectId,
+            TaskStatus status,
+            TaskPriority priority,
+            Boolean overdue,
+            LocalDate dueDateFrom,
+            LocalDate dueDateTo,
+            String keyword,
+            String assigneeEmail,
+            Pageable pageable) {
+        return searchTasks(projectId, status, priority, overdue, null, dueDateFrom, dueDateTo, keyword, assigneeEmail, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<TaskResponse> searchTasks(
+            Long projectId,
+            TaskStatus status,
+            TaskPriority priority,
+            Boolean overdue,
+            Long parentTaskId,
+            LocalDate dueDateFrom,
+            LocalDate dueDateTo,
+            String keyword,
+            String assigneeEmail,
+            Pageable pageable) {
+
+        if (projectId != null) {
+            projectService.findProjectEntityById(projectId);
+        }
+
+        if (dueDateFrom != null && dueDateTo != null && dueDateFrom.isAfter(dueDateTo)) {
+            throw new IllegalArgumentException("dueDateFrom must not be after dueDateTo");
+        }
+
+        Pageable effectivePageable = pageable != null
+                ? pageable
+                : PageRequest.of(0, 20, Sort.by("id").ascending());
+
+        if (effectivePageable.isPaged() && effectivePageable.getPageSize() > MAX_PAGE_SIZE) {
+            throw new IllegalArgumentException("Page size must not exceed " + MAX_PAGE_SIZE);
+        }
+
+        for (Sort.Order order : effectivePageable.getSort()) {
+            if (!ALLOWED_SORT_FIELDS.contains(order.getProperty())) {
+                throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
+            }
+        }
+
+        LocalDate today = LocalDate.now();
+        Specification<Task> spec = Specification.where(TaskSpecification.hasProjectId(projectId))
+                .and(TaskSpecification.hasParentTaskId(parentTaskId))
+                .and(TaskSpecification.hasStatus(status))
+                .and(TaskSpecification.hasPriority(priority))
+                .and(TaskSpecification.isOverdue(overdue, today))
+                .and(TaskSpecification.dueDateFrom(dueDateFrom))
+                .and(TaskSpecification.dueDateTo(dueDateTo))
+                .and(TaskSpecification.keywordContains(keyword))
+                .and(TaskSpecification.hasAssigneeEmail(assigneeEmail));
+
+        Page<Task> taskPage = taskRepository.findAll(spec, effectivePageable);
+        List<TaskResponse> content = new ArrayList<>();
+        for (Task task : taskPage.getContent()) {
+            content.add(mapToResponse(task, today));
+        }
+
+        return new PagedResponse<>(
+                content,
+                taskPage.getNumber(),
+                taskPage.getSize(),
+                taskPage.getTotalElements(),
+                taskPage.getTotalPages(),
+                taskPage.isFirst(),
+                taskPage.isLast()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public TaskResponse getTaskById(Long taskId) {
+        Task task = findTaskEntityById(taskId);
+        return mapToResponse(task);
+    }
+
+    public TaskResponse updateTask(Long taskId, TaskRequest request) {
+        return updateTask(taskId, request, LocalDate.now());
+    }
+
+    public TaskResponse updateTask(Long taskId, TaskRequest request, LocalDate referenceDate) {
+        validateEstimatedHours(request.getEstimatedHours());
+        Task task = findTaskEntityById(taskId);
+        String oldTitle = task.getTitle();
+        TaskStatus oldStatus = task.getStatus();
+        TaskPriority oldPriority = task.getPriority() != null ? task.getPriority() : TaskPriority.MEDIUM;
+        LocalDate oldDueDate = task.getDueDate();
+        String oldAssignee = task.getAssigneeEmail();
+
+        TaskStatus targetStatus = request.getStatus() != null ? request.getStatus() : oldStatus;
+        LocalDate newDueDate = request.getDueDate();
+        LocalDate effectiveDate = referenceDate != null ? referenceDate : LocalDate.now();
+        boolean wasOverdue = isTaskOverdue(task, effectiveDate);
+
+        validateDeadlineShiftOnUpdate(oldStatus, targetStatus, oldDueDate, newDueDate, effectiveDate);
+
+        Task newParentTask = null;
+        if (request.getParentTaskId() != null) {
+            newParentTask = validateAndResolveParentTask(task, request.getParentTaskId());
+        }
+
+        Set<Task> newBlockers = null;
+        if (request.getBlockerTaskIds() != null) {
+            newBlockers = resolveBlockerTasks(task.getId(), request.getBlockerTaskIds());
+        }
+
+        Collection<Task> effectiveBlockers = newBlockers != null ? newBlockers : task.getBlockedBy();
+        if (targetStatus == TaskStatus.DONE) {
+            validateNoIncompleteBlockers(effectiveBlockers);
+        }
+
+        task.setTitle(request.getTitle());
+        task.setDescription(request.getDescription());
+        if (request.getStatus() != null) {
+            task.setStatus(request.getStatus());
+        }
+        if (request.getPriority() != null) {
+            task.setPriority(request.getPriority());
+        } else if (task.getPriority() == null) {
+            task.setPriority(TaskPriority.MEDIUM);
+        }
+        task.setDueDate(newDueDate);
+        task.setAssigneeEmail(request.getAssigneeEmail());
+        if (request.getEstimatedHours() != null) {
+            task.setEstimatedHours(request.getEstimatedHours());
+        }
+
+        if (request.getParentTaskId() != null) {
+            applyParentTaskChange(task, newParentTask);
+        }
+        if (newBlockers != null) {
+            applyBlockersReplacement(task, newBlockers);
+        }
+
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Updated task title from '" + oldTitle + "' to '" + updated.getTitle()
+                            + "', status from " + oldStatus + " to " + updated.getStatus()
+                            + ", priority from " + oldPriority + " to " + updated.getPriority()
+                            + ", dueDate from " + oldDueDate + " to " + updated.getDueDate()
+                            + ", assignee from '" + oldAssignee + "' to '" + updated.getAssigneeEmail() + "'"
+            );
+        }
+        if (eventPublisher != null) {
+            String newAssignee = updated.getAssigneeEmail();
+            if (hasText(newAssignee) && !equalsIgnoreCaseTrimmed(oldAssignee, newAssignee)) {
+                publishTaskAssignedEvent(updated);
+            }
+            if (isTaskOverdue(updated, effectiveDate) && !wasOverdue) {
+                publishTaskOverdueEvent(updated);
+            }
+        }
+        return mapToResponse(updated, effectiveDate);
+    }
+
+    public TaskResponse updateTaskEstimate(Long taskId, Double estimatedHours) {
+        validateEstimatedHours(estimatedHours);
+        Task task = findTaskEntityById(taskId);
+        Double oldEstimate = task.getEstimatedHours();
+        task.setEstimatedHours(estimatedHours);
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Updated estimatedHours from " + oldEstimate + " to " + updated.getEstimatedHours()
+            );
+        }
+        return mapToResponse(updated);
+    }
+
+    public TaskResponse updateTaskStatus(Long taskId, TaskStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status is required");
+        }
+        Task task = findTaskEntityById(taskId);
+        if (status == TaskStatus.DONE) {
+            validateNoIncompleteBlockers(task.getBlockedBy());
+        }
+        TaskStatus oldStatus = task.getStatus();
+        task.setStatus(status);
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Updated task status from " + oldStatus + " to " + updated.getStatus()
+            );
+        }
+        return mapToResponse(updated);
+    }
+
+    public TaskResponse updateParentTask(Long taskId, Long parentTaskId) {
+        Task task = findTaskEntityById(taskId);
+        Long oldParentId = task.getParentTask() != null ? task.getParentTask().getId() : null;
+        Task newParent = null;
+        if (parentTaskId != null) {
+            newParent = validateAndResolveParentTask(task, parentTaskId);
+        }
+        applyParentTaskChange(task, newParent);
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Updated parentTaskId from " + oldParentId + " to " + parentTaskId
+            );
+        }
+        return mapToResponse(updated);
+    }
+
+    public TaskResponse addBlocker(Long taskId, Long blockerTaskId) {
+        if (blockerTaskId == null) {
+            throw new IllegalArgumentException("Blocker task ID is required");
+        }
+        Task task = findTaskEntityById(taskId);
+        if (Objects.equals(taskId, blockerTaskId)) {
+            throw new IllegalArgumentException("A task cannot block itself");
+        }
+        Task blocker = findTaskEntityById(blockerTaskId);
+        if (containsTaskWithId(task.getBlockedBy(), blockerTaskId)) {
+            throw new DuplicateResourceException("Task " + taskId + " is already blocked by task " + blockerTaskId);
+        }
+        if (wouldCreateBlockerCycle(taskId, blocker)) {
+            throw new CircularDependencyException(
+                    "Adding blocker task " + blockerTaskId + " to task " + taskId + " would create a circular dependency"
+            );
+        }
+        task.getBlockedBy().add(blocker);
+        blocker.getBlocking().add(task);
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Added blocker taskId=" + blockerTaskId + " to taskId=" + taskId
+            );
+        }
+        return mapToResponse(updated);
+    }
+
+    public void removeBlocker(Long taskId, Long blockerTaskId) {
+        if (blockerTaskId == null) {
+            throw new IllegalArgumentException("Blocker task ID is required");
+        }
+        Task task = findTaskEntityById(taskId);
+        Task blocker = findTaskEntityById(blockerTaskId);
+        boolean removed = task.getBlockedBy().removeIf(b -> Objects.equals(b.getId(), blockerTaskId));
+        if (!removed) {
+            throw new ResourceNotFoundException("Task " + taskId + " is not blocked by task " + blockerTaskId);
+        }
+        blocker.getBlocking().removeIf(t -> Objects.equals(t.getId(), taskId));
+        taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    taskId,
+                    AuditAction.UPDATE,
+                    "Removed blocker taskId=" + blockerTaskId + " from taskId=" + taskId
+            );
+        }
+    }
+
+    public TaskResponse updateTaskPriority(Long taskId, TaskPriority priority) {
+        if (priority == null) {
+            throw new IllegalArgumentException("Priority is required");
+        }
+        Task task = findTaskEntityById(taskId);
+        TaskPriority oldPriority = task.getPriority() != null ? task.getPriority() : TaskPriority.MEDIUM;
+        task.setPriority(priority);
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Updated task priority from " + oldPriority + " to " + updated.getPriority()
+            );
+        }
+        return mapToResponse(updated);
+    }
+
+    public TaskResponse shiftDeadline(Long taskId, LocalDate newDueDate) {
+        return shiftDeadline(taskId, newDueDate, LocalDate.now());
+    }
+
+    public TaskResponse shiftDeadline(Long taskId, LocalDate newDueDate, LocalDate referenceDate) {
+        if (newDueDate == null) {
+            throw new InvalidDeadlineShiftException("Due date is required");
+        }
+        Task task = findTaskEntityById(taskId);
+        if (task.getStatus() == TaskStatus.DONE) {
+            throw new InvalidDeadlineShiftException("Cannot shift deadline of a completed task");
+        }
+        LocalDate effectiveDate = referenceDate != null ? referenceDate : LocalDate.now();
+        if (newDueDate.isBefore(effectiveDate)) {
+            throw new InvalidDeadlineShiftException("Cannot shift deadline to a past date");
+        }
+        LocalDate oldDueDate = task.getDueDate();
+        if (oldDueDate != null && newDueDate.isBefore(oldDueDate)) {
+            throw new InvalidDeadlineShiftException("Cannot shift deadline to an earlier date than the current due date");
+        }
+        task.setDueDate(newDueDate);
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Shifted task deadline from " + oldDueDate + " to " + updated.getDueDate()
+            );
+        }
+        return mapToResponse(updated, effectiveDate);
+    }
+
+    public TaskResponse assignTask(Long taskId, String assigneeEmail) {
+        Task task = findTaskEntityById(taskId);
+        String oldAssignee = task.getAssigneeEmail();
+        task.setAssigneeEmail(assigneeEmail);
+        Task updated = taskRepository.save(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    updated.getId(),
+                    AuditAction.UPDATE,
+                    "Assigned task from '" + oldAssignee + "' to '" + updated.getAssigneeEmail() + "'"
+            );
+        }
+        if (eventPublisher != null && hasText(updated.getAssigneeEmail())) {
+            publishTaskAssignedEvent(updated);
+        }
+        return mapToResponse(updated);
+    }
+
+    public void deleteTask(Long taskId) {
+        Task task = findTaskEntityById(taskId);
+        deleteTaskRecursively(task);
+    }
+
+    private void deleteTaskRecursively(Task task) {
+        List<Task> subtasks = new ArrayList<>(taskRepository.findByParentTaskIdOrderByIdAsc(task.getId()));
+        if (subtasks.isEmpty() && task.getSubtasks() != null && !task.getSubtasks().isEmpty()) {
+            subtasks = new ArrayList<>(task.getSubtasks());
+        }
+        for (Task subtask : subtasks) {
+            deleteTaskRecursively(subtask);
+        }
+
+        List<Task> blockedTasks = taskRepository.findTasksBlockedBy(task.getId());
+        if (blockedTasks != null) {
+            for (Task blockedTask : blockedTasks) {
+                blockedTask.getBlockedBy().removeIf(b -> Objects.equals(b.getId(), task.getId()));
+                taskRepository.save(blockedTask);
+            }
+        }
+        if (task.getBlocking() != null) {
+            for (Task blockedTask : new ArrayList<>(task.getBlocking())) {
+                blockedTask.getBlockedBy().removeIf(b -> Objects.equals(b.getId(), task.getId()));
+            }
+            task.getBlocking().clear();
+        }
+        if (task.getBlockedBy() != null) {
+            for (Task blocker : new ArrayList<>(task.getBlockedBy())) {
+                if (blocker.getBlocking() != null) {
+                    blocker.getBlocking().removeIf(t -> Objects.equals(t.getId(), task.getId()));
+                }
+            }
+            task.getBlockedBy().clear();
+        }
+        if (task.getParentTask() != null) {
+            task.getParentTask().getSubtasks().removeIf(s -> Objects.equals(s.getId(), task.getId()));
+            task.setParentTask(null);
+        }
+
+        Long id = task.getId();
+        String title = task.getTitle();
+        taskRepository.delete(task);
+        if (auditLogService != null) {
+            auditLogService.record(
+                    "Task",
+                    id,
+                    AuditAction.DELETE,
+                    "Deleted task title='" + title + "'"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isTaskOverdue(Task task) {
+        return isTaskOverdue(task, LocalDate.now());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isTaskOverdue(Task task, LocalDate referenceDate) {
+        if (task == null || task.getDueDate() == null || task.getStatus() == TaskStatus.DONE) {
+            return false;
+        }
+        LocalDate effectiveDate = referenceDate != null ? referenceDate : LocalDate.now();
+        return task.getDueDate().isBefore(effectiveDate);
+    }
+
+    private void validateEstimatedHours(Double estimatedHours) {
+        if (estimatedHours != null && (!Double.isFinite(estimatedHours) || estimatedHours <= 0.0)) {
+            throw new IllegalArgumentException("Estimated hours must be greater than 0");
+        }
+    }
+
+    private Task validateAndResolveParentTask(Task task, Long parentTaskId) {
+        if (Objects.equals(task.getId(), parentTaskId)) {
+            throw new IllegalArgumentException("A task cannot be its own parent");
+        }
+        Task candidateParent = findTaskEntityById(parentTaskId);
+        Long taskProjectId = task.getProject() != null ? task.getProject().getId() : null;
+        validateSameProject(taskProjectId, candidateParent);
+        if (wouldCreateParentCycle(task.getId(), candidateParent)) {
+            throw new CircularDependencyException(
+                    "Setting parent task " + parentTaskId + " on task " + task.getId() + " would create a circular subtask hierarchy"
+            );
+        }
+        return candidateParent;
+    }
+
+    private void validateSameProject(Long projectId, Task parentTask) {
+        Long parentProjectId = parentTask.getProject() != null ? parentTask.getProject().getId() : null;
+        if (!Objects.equals(projectId, parentProjectId)) {
+            throw new IllegalArgumentException("Parent task must belong to the same project");
+        }
+    }
+
+    private boolean wouldCreateParentCycle(Long taskId, Task candidateParent) {
+        if (taskId == null || candidateParent == null) {
+            return false;
+        }
+        Set<Long> visited = new HashSet<>();
+        Task current = candidateParent;
+        while (current != null) {
+            if (Objects.equals(taskId, current.getId())) {
+                return true;
+            }
+            if (current.getId() != null && !visited.add(current.getId())) {
+                break;
+            }
+            current = current.getParentTask();
+        }
+        return false;
+    }
+
+    private Set<Task> resolveBlockerTasks(Long taskId, List<Long> blockerTaskIds) {
+        Map<Long, Task> resolvedById = new LinkedHashMap<>();
+        for (Long blockerId : blockerTaskIds) {
+            if (blockerId == null) {
+                throw new IllegalArgumentException("Blocker task ID must not be null");
+            }
+            if (taskId != null && Objects.equals(taskId, blockerId)) {
+                throw new IllegalArgumentException("A task cannot block itself");
+            }
+            if (!resolvedById.containsKey(blockerId)) {
+                Task blocker = findTaskEntityById(blockerId);
+                if (taskId != null && wouldCreateBlockerCycle(taskId, blocker)) {
+                    throw new CircularDependencyException(
+                            "Adding blocker task " + blockerId + " to task " + taskId + " would create a circular dependency"
+                    );
+                }
+                resolvedById.put(blockerId, blocker);
+            }
+        }
+        return new LinkedHashSet<>(resolvedById.values());
+    }
+
+    private boolean wouldCreateBlockerCycle(Long taskId, Task candidateBlocker) {
+        if (taskId == null || candidateBlocker == null) {
+            return false;
+        }
+        if (Objects.equals(taskId, candidateBlocker.getId())) {
+            return true;
+        }
+        Set<Long> visited = new HashSet<>();
+        Queue<Task> queue = new ArrayDeque<>();
+        queue.add(candidateBlocker);
+        if (candidateBlocker.getId() != null) {
+            visited.add(candidateBlocker.getId());
+        }
+        while (!queue.isEmpty()) {
+            Task current = queue.poll();
+            if (current.getBlockedBy() != null) {
+                for (Task nextBlocker : current.getBlockedBy()) {
+                    if (nextBlocker == null) {
+                        continue;
+                    }
+                    if (Objects.equals(taskId, nextBlocker.getId())) {
+                        return true;
+                    }
+                    if (nextBlocker.getId() == null || visited.add(nextBlocker.getId())) {
+                        queue.add(nextBlocker);
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private void validateNoIncompleteBlockers(Collection<Task> blockers) {
+        if (blockers == null || blockers.isEmpty()) {
+            return;
+        }
+        List<Long> incompleteIds = new ArrayList<>();
+        for (Task blocker : blockers) {
+            if (blocker != null && blocker.getStatus() != TaskStatus.DONE) {
+                incompleteIds.add(blocker.getId());
+            }
+        }
+        if (!incompleteIds.isEmpty()) {
+            throw new TaskBlockedException(
+                    "Cannot move task to DONE while blocker tasks are not DONE: " + incompleteIds
+            );
+        }
+    }
+
+    private void applyParentTaskChange(Task task, Task newParent) {
+        Task oldParent = task.getParentTask();
+        if (oldParent != null && (newParent == null || !Objects.equals(oldParent.getId(), newParent.getId()))) {
+            if (oldParent.getSubtasks() != null) {
+                oldParent.getSubtasks().removeIf(s -> Objects.equals(s.getId(), task.getId()));
+            }
+        }
+        task.setParentTask(newParent);
+        if (newParent != null && newParent.getSubtasks() != null && !containsTaskWithId(newParent.getSubtasks(), task.getId())) {
+            newParent.getSubtasks().add(task);
+        }
+    }
+
+    private void applyBlockersReplacement(Task task, Set<Task> newBlockers) {
+        if (task.getBlockedBy() != null) {
+            for (Task oldBlocker : new ArrayList<>(task.getBlockedBy())) {
+                if (!containsTaskWithId(newBlockers, oldBlocker.getId()) && oldBlocker.getBlocking() != null) {
+                    oldBlocker.getBlocking().removeIf(t -> Objects.equals(t.getId(), task.getId()));
+                }
+            }
+            task.getBlockedBy().clear();
+            task.getBlockedBy().addAll(newBlockers);
+        } else {
+            task.setBlockedBy(new LinkedHashSet<>(newBlockers));
+        }
+        for (Task blocker : newBlockers) {
+            if (blocker.getBlocking() != null && !containsTaskWithId(blocker.getBlocking(), task.getId())) {
+                blocker.getBlocking().add(task);
+            }
+        }
+    }
+
+    private boolean containsTaskWithId(Collection<Task> tasks, Long targetId) {
+        if (tasks == null || targetId == null) {
+            return false;
+        }
+        for (Task t : tasks) {
+            if (t != null && Objects.equals(t.getId(), targetId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void publishTaskAssignedEvent(Task task) {
+        TaskPriority priority = task.getPriority() != null ? task.getPriority() : TaskPriority.MEDIUM;
+        eventPublisher.publishEvent((Object) new TaskAssignedEvent(
+                this,
+                task.getId(),
+                task.getProject().getId(),
+                task.getTitle(),
+                task.getAssigneeEmail().trim(),
+                task.getDueDate(),
+                priority,
+                LocalDateTime.now()
+        ));
+    }
+
+    private void publishTaskOverdueEvent(Task task) {
+        TaskPriority priority = task.getPriority() != null ? task.getPriority() : TaskPriority.MEDIUM;
+        eventPublisher.publishEvent((Object) new TaskOverdueEvent(
+                this,
+                task.getId(),
+                task.getProject().getId(),
+                task.getTitle(),
+                task.getDueDate(),
+                task.getAssigneeEmail(),
+                priority,
+                task.getStatus(),
+                LocalDateTime.now()
+        ));
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
+
+    private boolean equalsIgnoreCaseTrimmed(String a, String b) {
+        if (a == null && b == null) {
+            return true;
+        }
+        if (a == null || b == null) {
+            return false;
+        }
+        return a.trim().equalsIgnoreCase(b.trim());
+    }
+
+    private void validateDeadlineShiftOnUpdate(
+            TaskStatus oldStatus,
+            TaskStatus targetStatus,
+            LocalDate oldDueDate,
+            LocalDate newDueDate,
+            LocalDate referenceDate) {
+        if (Objects.equals(oldDueDate, newDueDate)) {
+            return;
+        }
+        if (oldStatus == TaskStatus.DONE) {
+            throw new InvalidDeadlineShiftException("Cannot shift deadline of a completed task");
+        }
+        if (oldDueDate != null && newDueDate == null) {
+            if (targetStatus != TaskStatus.DONE) {
+                throw new InvalidDeadlineShiftException("Cannot remove due date from an active task");
+            }
+            return;
+        }
+        if (oldDueDate != null && newDueDate.isBefore(oldDueDate)) {
+            throw new InvalidDeadlineShiftException("Cannot shift deadline to an earlier date than the current due date");
+        }
+        if (oldDueDate == null && newDueDate != null && newDueDate.isBefore(referenceDate)) {
+            throw new InvalidDeadlineShiftException("Cannot set deadline to a past date");
+        }
+    }
+
+    private Task findTaskEntityById(Long taskId) {
+        return taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
+    }
+
+    private TaskResponse mapToResponse(Task task) {
+        return mapToResponse(task, LocalDate.now());
+    }
+
+    private TaskResponse mapToResponse(Task task, LocalDate referenceDate) {
+        TaskPriority priority = task.getPriority() != null ? task.getPriority() : TaskPriority.MEDIUM;
+        Long parentTaskId = task.getParentTask() != null ? task.getParentTask().getId() : null;
+        List<Long> subtaskIds = extractSortedIds(task.getSubtasks());
+        List<Long> blockerTaskIds = extractSortedIds(task.getBlockedBy());
+        List<Long> blockingTaskIds = extractSortedIds(task.getBlocking());
+        double totalLoggedHours = calculateTotalLoggedHours(task.getWorkLogs());
+        return new TaskResponse(
+                task.getId(),
+                task.getProject().getId(),
+                task.getTitle(),
+                task.getDescription(),
+                task.getStatus(),
+                priority,
+                task.getDueDate(),
+                task.getAssigneeEmail(),
+                task.getEstimatedHours(),
+                totalLoggedHours,
+                isTaskOverdue(task, referenceDate),
+                parentTaskId,
+                subtaskIds,
+                blockerTaskIds,
+                blockingTaskIds
+        );
+    }
+
+    private double calculateTotalLoggedHours(List<WorkLog> workLogs) {
+        if (workLogs == null || workLogs.isEmpty()) {
+            return 0.0;
+        }
+        BigDecimal sum = BigDecimal.ZERO;
+        for (WorkLog workLog : workLogs) {
+            if (workLog != null && workLog.getSpentHours() != null) {
+                sum = sum.add(BigDecimal.valueOf(workLog.getSpentHours()));
+            }
+        }
+        return sum.doubleValue();
+    }
+
+    private List<Long> extractSortedIds(Collection<Task> tasks) {
+        if (tasks == null || tasks.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Long> ids = new ArrayList<>();
+        for (Task related : tasks) {
+            if (related != null && related.getId() != null && !ids.contains(related.getId())) {
+                ids.add(related.getId());
+            }
+        }
+        Collections.sort(ids);
+        return ids;
+    }
+}

@@ -1,0 +1,54 @@
+{
+  "step": "iteration_14",
+  "model": "vertex_ai/gemini-4-hydrogen",
+  "feature": "Add Strict Workflow State Machine",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 196462,
+  "completion_tokens": 65536,
+  "latency_s": 402.75,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/TaskStatus.java",
+    "src/main/java/com/research/tasktracker/model/TaskStatusHistory.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/exception/InvalidWorkflowTransitionException.java",
+    "src/main/java/com/research/tasktracker/exception/GlobalExceptionHandler.java",
+    "src/main/java/com/research/tasktracker/repository/TaskStatusHistoryRepository.java",
+    "src/main/java/com/research/tasktracker/repository/TaskSpecification.java",
+    "src/main/java/com/research/tasktracker/dto/UpdateTaskStatusRequest.java",
+    "src/main/java/com/research/tasktracker/dto/TaskRequest.java",
+    "src/main/java/com/research/tasktracker/dto/TaskResponse.java",
+    "src/main/java/com/research/tasktracker/dto/AllowedTransitionResponse.java",
+    "src/main/java/com/research/tasktracker/dto/TaskWorkflowResponse.java",
+    "src/main/java/com/research/tasktracker/dto/TaskStatusHistoryResponse.java",
+    "src/main/java/com/research/tasktracker/service/WorkflowStateMachine.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/service/WorkflowStateMachine.java",
+        "src/main/java/com/research/tasktracker/service/TaskService.java",
+        "src/main/java/com/research/tasktracker/controller/TaskController.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 204764,
+      "completion_tokens": 29937,
+      "latency_s": 180.05
+    }
+  ],
+  "timestamp": "2026-11-23T01:40:33.494819"
+}

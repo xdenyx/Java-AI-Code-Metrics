@@ -1,0 +1,52 @@
+{
+  "step": "iteration_12",
+  "model": "openrouter/anthropic/claude-sonnet-5.5",
+  "feature": "Add Custom Labels and Tag Filtering",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 159811,
+  "completion_tokens": 35644,
+  "latency_s": 169.11,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/Label.java",
+    "src/main/java/com/research/tasktracker/model/TaskLabel.java",
+    "src/main/java/com/research/tasktracker/repository/LabelRepository.java",
+    "src/main/java/com/research/tasktracker/repository/TaskLabelRepository.java",
+    "src/main/java/com/research/tasktracker/dto/LabelRequest.java",
+    "src/main/java/com/research/tasktracker/dto/LabelResponse.java",
+    "src/main/java/com/research/tasktracker/dto/LabelStatsResponse.java",
+    "src/main/java/com/research/tasktracker/dto/TaskLabelRequest.java",
+    "src/main/java/com/research/tasktracker/service/LabelService.java",
+    "src/main/java/com/research/tasktracker/controller/LabelController.java",
+    "src/main/java/com/research/tasktracker/controller/TaskController.java",
+    "src/main/java/com/research/tasktracker/dto/TaskResponse.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/test/java/com/research/tasktracker/LabelServiceTest.java",
+    "src/test/java/com/research/tasktracker/LabelApiTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/test/java/com/research/tasktracker/LabelApiTest.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 181012,
+      "completion_tokens": 7133,
+      "latency_s": 33.69
+    }
+  ],
+  "timestamp": "2026-11-23T04:46:00.006786"
+}

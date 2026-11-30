@@ -1,0 +1,54 @@
+{
+  "step": "iteration_11",
+  "model": "openrouter/google/gemini-3.8-flash",
+  "feature": "Add Sprint Management",
+  "mode": "patch",
+  "feedback_mode": "repair",
+  "temperature": "provider_default",
+  "prompt_tokens": 96912,
+  "completion_tokens": 38235,
+  "latency_s": 185.59,
+  "finish_reason": "stop",
+  "response_truncated": false,
+  "parse_error": null,
+  "build_status_hint": null,
+  "files_written": [
+    "src/main/java/com/research/tasktracker/model/SprintStatus.java",
+    "src/main/java/com/research/tasktracker/model/Sprint.java",
+    "src/main/java/com/research/tasktracker/model/Project.java",
+    "src/main/java/com/research/tasktracker/model/Task.java",
+    "src/main/java/com/research/tasktracker/repository/SprintRepository.java",
+    "src/main/java/com/research/tasktracker/dto/SprintRequest.java",
+    "src/main/java/com/research/tasktracker/dto/SprintResponse.java",
+    "src/main/java/com/research/tasktracker/dto/TaskRequest.java",
+    "src/main/java/com/research/tasktracker/dto/TaskResponse.java",
+    "src/main/java/com/research/tasktracker/service/SprintService.java",
+    "src/main/java/com/research/tasktracker/service/TaskService.java",
+    "src/main/java/com/research/tasktracker/service/ProjectService.java",
+    "src/main/java/com/research/tasktracker/controller/SprintController.java",
+    "src/test/java/com/research/tasktracker/service/SprintServiceTest.java",
+    "src/test/java/com/research/tasktracker/controller/SprintControllerTest.java"
+  ],
+  "files_deleted": [],
+  "llm_retries": 0,
+  "repair_attempts": 1,
+  "repair_exhausted": false,
+  "repair_aborted": false,
+  "built_first_try": false,
+  "repair_history": [
+    {
+      "attempt": 1,
+      "files_written": [
+        "src/main/java/com/research/tasktracker/model/Sprint.java",
+        "src/main/java/com/research/tasktracker/model/Task.java",
+        "src/main/java/com/research/tasktracker/repository/TaskRepository.java",
+        "src/main/java/com/research/tasktracker/service/SprintService.java"
+      ],
+      "files_deleted": [],
+      "prompt_tokens": 112628,
+      "completion_tokens": 28741,
+      "latency_s": 159.21
+    }
+  ],
+  "timestamp": "2026-11-22T19:35:37.406997"
+}

@@ -1,0 +1,5 @@
+FROM maven:3.9-eclipse-temurin-17
+
+WORKDIR /workspace
+
+CMD ["mvn", "clean", "test", "-B"]
